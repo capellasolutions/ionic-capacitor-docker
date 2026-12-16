@@ -18,14 +18,25 @@ ENV GRADLE_VERSION=${GRADLE_VERSION:-8.14.5}
 # -----------------------------------------------------------------------------
 # Install system basics
 #
-# Every apt step deletes its package lists when it is done, so the next `apt-get update` starts from nothing. Reusing
-# them lets apt keep a cached index from one archive.ubuntu.com server and then fetch package files from another that is
-# still mid-sync, which fails the build with "File has unexpected size ... Mirror sync in progress?". It also keeps the
-# lists out of every image layer.
+# archive.ubuntu.com and security.ubuntu.com each round-robin over servers that can sit at different sync points, and a
+# single `apt-get update` can take the index from one and a package file from another, failing with "File has unexpected
+# size ... Mirror sync in progress?". So every apt step goes through apt-retry, written here: it runs `apt-get update`
+# and then the given command from empty package lists, retries up to 5 times, and deletes the lists when it is done so
+# they stay out of the image layers.
 # -----------------------------------------------------------------------------
 RUN \
-  apt-get update -qqy && \
-  apt-get install -qqy --no-install-recommends \
+  printf '%s\n' \
+    '#!/bin/sh' \
+    'for attempt in 1 2 3 4 5; do' \
+    '  rm -rf /var/lib/apt/lists/*' \
+    '  if apt-get update -qqy && "$@"; then rm -rf /var/lib/apt/lists/*; exit 0; fi' \
+    '  echo "apt-retry: attempt $attempt of 5 failed" >&2' \
+    '  [ "$attempt" -lt 5 ] && sleep $((attempt * 10))' \
+    'done' \
+    'exit 1' \
+    > /usr/local/bin/apt-retry && \
+  chmod +x /usr/local/bin/apt-retry && \
+  apt-retry apt-get install -qqy --no-install-recommends \
           apt-transport-https \
           ca-certificates \
           software-properties-common \
@@ -40,8 +51,7 @@ RUN \
           libsass-dev \
           git \
           rsync \
-          sudo && \
-  rm -rf /var/lib/apt/lists/*
+          sudo
 
 
 # -----------------------------------------------------------------------------
@@ -56,9 +66,7 @@ ENV JAVA_VERSION=${JAVA_VERSION:-21}
 
 ENV JAVA_HOME=${JAVA_HOME:-/usr/lib/jvm/java-${JAVA_VERSION}-openjdk-amd64}
 
-RUN apt-get update -qqy && \
-  apt-get install -qqy --no-install-recommends openjdk-${JAVA_VERSION}-jdk && \
-  rm -rf /var/lib/apt/lists/*
+RUN apt-retry apt-get install -qqy --no-install-recommends openjdk-${JAVA_VERSION}-jdk
 
 
 # -----------------------------------------------------------------------------
@@ -73,14 +81,12 @@ ENV PATH=${PATH}:${ANDROID_SDK_ROOT}/cmdline-tools/latest:${ANDROID_SDK_ROOT}/cm
 RUN \
   echo ANDROID_SDK_ROOT=${ANDROID_SDK_ROOT} >> /etc/environment && \
   dpkg --add-architecture i386 && \
-  apt-get update -qqy && \
-  apt-get install -qqy --no-install-recommends \
+  apt-retry apt-get install -qqy --no-install-recommends \
           libc6-i386 \
           lib32stdc++6 \
           lib32gcc-s1 \
           lib32ncurses6 \
-          lib32z1 && \
-  rm -rf /var/lib/apt/lists/*
+          lib32z1
 
 # Check https://capacitorjs.com/docs/android first, and keep @capacitor/android in package.json current. The generated
 # android/ project's compileSdk/targetSdk should match ANDROID_PLATFORMS_VERSION. Capacitor 8 compiles against SDK
@@ -152,11 +158,11 @@ ENV NODE_VERSION=${NODE_VERSION:-24}
 
 ENV NPM_CONFIG_LOGLEVEL=info
 
-RUN curl -fsSL https://deb.nodesource.com/setup_${NODE_VERSION}.x | bash - && \
-    apt-get install -qqy --no-install-recommends nodejs && \
+# The setup script runs its own `apt update`s, so it goes inside apt-retry too.
+RUN apt-retry sh -c "curl -fsSL https://deb.nodesource.com/setup_${NODE_VERSION}.x | bash - && \
+      apt-get install -qqy --no-install-recommends nodejs" && \
     node --version && \
-    npm --version && \
-    rm -rf /var/lib/apt/lists/*
+    npm --version
 
 # Yarn and pnpm are installed on demand with npm (which always ships with Node). We avoid Corepack on purpose: it is
 # being unbundled from Node (25+), so relying on it would break the moment NODE_VERSION moves forward. Only the SELECTED
@@ -181,9 +187,8 @@ RUN if [ "${PACKAGE_MANAGER}" = "pnpm" ]; then \
 # Install Ruby + CocoaPods (used when preparing the iOS project)
 # -----------------------------------------------------------------------------
 
-RUN apt-get update && apt-get install -qqy --no-install-recommends ruby-full && \
-    gem install bigdecimal etc && gem install cocoapods && \
-    rm -rf /var/lib/apt/lists/*
+RUN apt-retry apt-get install -qqy --no-install-recommends ruby-full && \
+    gem install bigdecimal etc && gem install cocoapods
 
 # -----------------------------------------------------------------------------
 # Clean up
