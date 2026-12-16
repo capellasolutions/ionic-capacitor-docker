@@ -17,6 +17,11 @@ ENV GRADLE_VERSION=${GRADLE_VERSION:-8.14.5}
 
 # -----------------------------------------------------------------------------
 # Install system basics
+#
+# Every apt step deletes its package lists when it is done, so the next `apt-get update` starts from nothing. Reusing
+# them lets apt keep a cached index from one archive.ubuntu.com server and then fetch package files from another that is
+# still mid-sync, which fails the build with "File has unexpected size ... Mirror sync in progress?". It also keeps the
+# lists out of every image layer.
 # -----------------------------------------------------------------------------
 RUN \
   apt-get update -qqy && \
@@ -35,7 +40,8 @@ RUN \
           libsass-dev \
           git \
           rsync \
-          sudo
+          sudo && \
+  rm -rf /var/lib/apt/lists/*
 
 
 # -----------------------------------------------------------------------------
@@ -51,7 +57,8 @@ ENV JAVA_VERSION=${JAVA_VERSION:-21}
 ENV JAVA_HOME=${JAVA_HOME:-/usr/lib/jvm/java-${JAVA_VERSION}-openjdk-amd64}
 
 RUN apt-get update -qqy && \
-  apt-get install -qqy --no-install-recommends openjdk-${JAVA_VERSION}-jdk
+  apt-get install -qqy --no-install-recommends openjdk-${JAVA_VERSION}-jdk && \
+  rm -rf /var/lib/apt/lists/*
 
 
 # -----------------------------------------------------------------------------
@@ -72,7 +79,8 @@ RUN \
           lib32stdc++6 \
           lib32gcc-s1 \
           lib32ncurses6 \
-          lib32z1
+          lib32z1 && \
+  rm -rf /var/lib/apt/lists/*
 
 # Check https://capacitorjs.com/docs/android first, and keep @capacitor/android in package.json current. The generated
 # android/ project's compileSdk/targetSdk should match ANDROID_PLATFORMS_VERSION. Capacitor 8 compiles against SDK
@@ -147,7 +155,8 @@ ENV NPM_CONFIG_LOGLEVEL=info
 RUN curl -fsSL https://deb.nodesource.com/setup_${NODE_VERSION}.x | bash - && \
     apt-get install -qqy --no-install-recommends nodejs && \
     node --version && \
-    npm --version
+    npm --version && \
+    rm -rf /var/lib/apt/lists/*
 
 # Yarn and pnpm are installed on demand with npm (which always ships with Node). We avoid Corepack on purpose: it is
 # being unbundled from Node (25+), so relying on it would break the moment NODE_VERSION moves forward. Only the SELECTED
@@ -173,7 +182,8 @@ RUN if [ "${PACKAGE_MANAGER}" = "pnpm" ]; then \
 # -----------------------------------------------------------------------------
 
 RUN apt-get update && apt-get install -qqy --no-install-recommends ruby-full && \
-    gem install bigdecimal etc && gem install cocoapods
+    gem install bigdecimal etc && gem install cocoapods && \
+    rm -rf /var/lib/apt/lists/*
 
 # -----------------------------------------------------------------------------
 # Clean up
