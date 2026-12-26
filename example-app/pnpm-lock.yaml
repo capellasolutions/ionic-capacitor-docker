@@ -33,8 +33,8 @@ importers:
         specifier: ^9.2.0
         version: 9.2.0
       '@capacitor/device':
-        specifier: ^9.0.2
-        version: 9.0.2(@capacitor/core@9.2.0)
+        specifier: ^9.0.3
+        version: 9.0.3(@capacitor/core@9.2.0)
       '@capacitor/ios':
         specifier: ^9.2.0
         version: 9.2.0(@capacitor/core@9.2.0)
@@ -42,11 +42,11 @@ importers:
         specifier: ^9.0.0
         version: 9.0.0(@capacitor/core@9.2.0)
       '@capacitor/splash-screen':
-        specifier: ^9.0.2
-        version: 9.0.2(@capacitor/core@9.2.0)
+        specifier: ^9.0.3
+        version: 9.0.3(@capacitor/core@9.2.0)
       '@capacitor/status-bar':
-        specifier: ^9.0.2
-        version: 9.0.2(@capacitor/core@9.2.0)
+        specifier: ^9.0.3
+        version: 9.0.3(@capacitor/core@9.2.0)
       '@ionic/angular':
         specifier: ^9.1.0
         version: 9.1.0(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2)(zone.js@0.16.2))(@angular/forms@22.3.2(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2)(zone.js@0.16.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2)(zone.js@0.16.2))(@angular/platform-browser@22.3.2(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2)(zone.js@0.16.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2)(zone.js@0.16.2)))(rxjs@7.8.2))(@angular/router@22.3.2(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2)(zone.js@0.16.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2)(zone.js@0.16.2))(@angular/platform-browser@22.3.2(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2)(zone.js@0.16.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2)(zone.js@0.16.2)))(rxjs@7.8.2))(rxjs@7.8.2)(zone.js@0.16.2)
@@ -400,8 +400,8 @@ packages:
   '@capacitor/core@9.2.0':
     resolution: {integrity: sha512-9vQsUqeDrHHhfZPcqbgcg2X/0QEy3rzIlt6UxL2ozgSnET3ELJBDxJedMl9bHyfeCrOnEmdYBLDyuGPgEVUiWA==}
 
-  '@capacitor/device@9.0.2':
-    resolution: {integrity: sha512-ZU73/pGhbzzxjVs9aR2z0x6tyCfYglV6YDEegvtQLv4s+jruohhOb5Kz2/KfPKoD5MrhRWdID4YFFPNPB9ZbuQ==}
+  '@capacitor/device@9.0.3':
+    resolution: {integrity: sha512-grri2paUQ5F7rVmhK3Kg/I9wXkA9ucfmHNlOGCapEwtMbMBpQDtDYt5/NfHfNd6KeXDqF5s0wEhg7W6BzT50+g==}
     peerDependencies:
       '@capacitor/core': '>=9.0.0'
 
@@ -415,13 +415,13 @@ packages:
     peerDependencies:
       '@capacitor/core': '>=9.0.0'
 
-  '@capacitor/splash-screen@9.0.2':
-    resolution: {integrity: sha512-QqgT53tX5Pi1GcdDdvjUAX5bV3sn5+ULZh+F53VIpYvc+vh804zkcgoGYHHFxfv/dicXe+mYZ/YX3r1ZKaFwTA==}
+  '@capacitor/splash-screen@9.0.3':
+    resolution: {integrity: sha512-eqi3QjHHFw1DWLmKQyr2V6pMJRI/9sZlsUdTPKBiABs+my9NX9NmpsVkwLy/RKag2Opnd6Ztm2PCnCWytHJMZw==}
     peerDependencies:
       '@capacitor/core': '>=9.0.0'
 
-  '@capacitor/status-bar@9.0.2':
-    resolution: {integrity: sha512-hfk/eZ6B6BolsfbR6mtZmzf/5gNoCKsMb2Bn0gg8fDNLcCLoxETOFv5LcWH9VnptlkNQNrPcdGlYv+vdTc8eng==}
+  '@capacitor/status-bar@9.0.3':
+    resolution: {integrity: sha512-hmvIxOZR/wOLOtpjrM0jju41f1iffsbRG8MfqtcmHTduUE7k/z2tCu6DF5aNQ3J49ht+x65vv3tmRV8hgdoqoA==}
     peerDependencies:
       '@capacitor/core': '>=9.0.0'
 
@@ -4708,7 +4708,7 @@ snapshots:
     dependencies:
       tslib: 2.9.1
 
-  '@capacitor/device@9.0.2(@capacitor/core@9.2.0)':
+  '@capacitor/device@9.0.3(@capacitor/core@9.2.0)':
     dependencies:
       '@capacitor/core': 9.2.0
 
@@ -4720,11 +4720,11 @@ snapshots:
     dependencies:
       '@capacitor/core': 9.2.0
 
-  '@capacitor/splash-screen@9.0.2(@capacitor/core@9.2.0)':
+  '@capacitor/splash-screen@9.0.3(@capacitor/core@9.2.0)':
     dependencies:
       '@capacitor/core': 9.2.0
 
-  '@capacitor/status-bar@9.0.2(@capacitor/core@9.2.0)':
+  '@capacitor/status-bar@9.0.3(@capacitor/core@9.2.0)':
     dependencies:
       '@capacitor/core': 9.2.0
 
